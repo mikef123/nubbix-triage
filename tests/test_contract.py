@@ -140,3 +140,37 @@ def test_schema_enumera_las_categorias():
     texto = json.dumps(tool_schema())
     for categoria in ("billing", "technical", "account", "other"):
         assert categoria in texto
+
+
+# --- Regresión: Gemini rechazó el esquema que generaba Pydantic con un
+# 400 INVALID_ARGUMENT por additionalProperties. Los dialectos de esquemas
+# de los dos proveedores no coinciden.
+
+def test_gemini_schema_sin_claves_que_gemini_rechaza():
+    import json
+
+    from src.contract import gemini_schema
+
+    texto = json.dumps(gemini_schema())
+    assert "additionalProperties" not in texto
+    assert "$defs" not in texto
+    assert "$ref" not in texto
+
+
+def test_gemini_schema_conserva_los_enums():
+    """Es la restricción que importa: sin ella el modelo inventa categorías."""
+    from src.contract import gemini_schema
+
+    schema = gemini_schema()
+    assert schema["properties"]["category"]["enum"] == list(
+        ["billing", "technical", "account", "other"]
+    )
+    assert "iniciar_reintegro" in schema["properties"]["actions"]["items"]["enum"]
+    assert set(schema["required"]) == {"answer", "confidence", "category", "actions"}
+
+
+def test_los_dos_esquemas_declaran_los_mismos_campos():
+    """Dos dialectos, un solo contrato."""
+    from src.contract import gemini_schema, tool_schema
+
+    assert set(tool_schema()["properties"]) == set(gemini_schema()["properties"])

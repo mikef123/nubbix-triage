@@ -76,6 +76,12 @@ PRICING: dict[str, ModelPricing] = {
         source="https://ai.google.dev/gemini-api/docs/pricing",
         verified_on="2026-12-07",
     ),
+    "gemini-3.5-flash-lite": {
+    "input_usd_per_1m": 0.30,
+    "output_usd_per_1m": 2.50,
+    "source": "https://ai.google.dev/pricing",
+    "verified_on": "2026-12-07",
+},
 }
 
 

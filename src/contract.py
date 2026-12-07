@@ -111,8 +111,56 @@ TOOL_DESCRIPTION = (
 
 
 def tool_schema() -> dict:
-    """JSON Schema del contrato, para tool calling / response_schema."""
+    """JSON Schema del contrato, para el tool calling de OpenAI."""
     return TriageResult.model_json_schema()
+
+
+def gemini_schema() -> dict:
+    """El mismo contrato en el dialecto de esquemas de Gemini.
+
+    Hacen falta dos versiones porque los dialectos no coinciden. El JSON
+    Schema que genera Pydantic trae ``additionalProperties`` (por el
+    ``extra="forbid"`` del contrato) y referencias ``$defs``/``$ref`` para
+    los enums, y Gemini rechaza las dos cosas: devuelve
+    ``400 INVALID_ARGUMENT: Unknown name "additional_properties"``. Lo
+    verificamos contra la API real, no es una suposición.
+
+    Para que no haya dos fuentes de verdad, los valores válidos se leen de
+    ``CATEGORIAS`` y ``ACCIONES_VALIDAS``, las mismas listas de las que sale
+    el modelo Pydantic. Lo único duplicado es la forma, que es lo que cambia
+    entre dialectos.
+
+    Se incluyen sólo las claves que Gemini acepta con seguridad. Los rangos
+    numéricos y los límites de la lista quedan afuera a propósito: los valida
+    Pydantic de este lado, y un esquema más ambicioso corre el riesgo de que
+    el proveedor lo rechace entero y perder también la restricción de enums,
+    que es la que realmente evita que el modelo invente una categoría.
+    """
+    return {
+        "type": "object",
+        "properties": {
+            "answer": {
+                "type": "string",
+                "description": "Respuesta propuesta para el cliente, 2 a 4 oraciones.",
+            },
+            "confidence": {
+                "type": "number",
+                "description": "Número entre 0.0 y 1.0, no un porcentaje.",
+            },
+            "category": {
+                "type": "string",
+                "enum": list(CATEGORIAS),
+                "description": "Categoría del ticket.",
+            },
+            "actions": {
+                "type": "array",
+                "description": "Entre 1 y 5 acciones para el agente humano.",
+                "items": {"type": "string", "enum": list(ACCIONES_VALIDAS)},
+            },
+        },
+        "required": ["answer", "confidence", "category", "actions"],
+        "propertyOrdering": ["answer", "confidence", "category", "actions"],
+    }
 
 
 # --------------------------------------------------------------------------

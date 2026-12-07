@@ -193,6 +193,9 @@ class TriageService:
             return TriageOutcome(result=result, record=record)
 
         system = self.prompt.render_system(self.canary)
+        # El guardrail de salida compara contra la vista protegida, sin
+        # los ejemplos: imitar un ejemplo no es filtrar el prompt.
+        system_protegido = self.prompt.render_system_protegido(self.canary)
 
         # --- Caché ----------------------------------------------------
         key = cache_mod.cache_key(
@@ -205,7 +208,7 @@ class TriageService:
                     raw=cacheado.get("raw", ""),
                     structured=cacheado.get("structured"),
                     base=base,
-                    system=system,
+                    system=system_protegido,
                     verdict_in=verdict_in,
                     prompt_tokens=0,
                     completion_tokens=0,
@@ -229,6 +232,7 @@ class TriageService:
         latency_s = 0.0
         llm_calls = 0
         attempts: list[str] = []
+        notas: list[str] = []
         output_mode = self.prompt.output_mode
 
         for intento in range(self.settings.max_parse_retries + 1):
@@ -268,12 +272,14 @@ class TriageService:
             completion_tokens += response.completion_tokens
             latency_s += response.latency_s
             attempts.append(response.text)
+            if response.nota:
+                notas.append(response.nota)
 
             outcome = self._finish(
                 raw=response.text,
                 structured=response.structured,
                 base=base,
-                system=system,
+                system=system_protegido,
                 verdict_in=verdict_in,
                 prompt_tokens=prompt_tokens,
                 completion_tokens=completion_tokens,
@@ -283,6 +289,7 @@ class TriageService:
                 parse_retries=intento,
                 cache_hit=False,
                 cache_key=key if self.use_cache else None,
+                notas=notas,
             )
             if outcome is not None:
                 outcome.attempts = attempts
@@ -324,6 +331,7 @@ class TriageService:
             category=None,
             confidence=None,
             prompt_tokens_estimados=estimados,
+            notas_del_proveedor=notas or None,
             error=f"contrato no cumplido tras {llm_calls} llamadas: {self._last_contract_error}",
         )
         metrics.log(record)
@@ -350,6 +358,7 @@ class TriageService:
         parse_retries: int,
         cache_hit: bool,
         cache_key: str | None,
+        notas: list[str] | None = None,
     ) -> TriageOutcome | None:
         """Valida, aplica el guardrail de salida y registra.
 
@@ -400,6 +409,7 @@ class TriageService:
             category=result.category,
             confidence=result.confidence,
             prompt_tokens_estimados=prompt_tokens_estimados,
+            notas_del_proveedor=notas or None,
         )
         metrics.log(record)
         return TriageOutcome(

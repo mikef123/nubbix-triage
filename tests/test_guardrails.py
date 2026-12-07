@@ -218,3 +218,80 @@ def test_salida_no_duplica_escalada_existente():
     )
     assert final.actions.count(Accion.ESCALAR_A_AGENTE_HUMANO) == 1
     assert "escalada_agregada_por_baja_confianza" not in veredicto.codes
+
+
+# --- Regresión: el falso positivo que apareció en la primera corrida real
+# contra OpenAI. El system prompt de v2_few_shot contiene 8 respuestas de
+# ejemplo; el modelo imitó la que correspondía al ticket y el chequeo de
+# n-gramas la tomó por una fuga del prompt. 25 secuencias coincidentes, una
+# respuesta correcta descartada y el costo de la llamada ya pagado.
+
+def test_imitar_un_ejemplo_del_few_shot_no_es_fuga():
+    from src.prompts import load_prompt
+
+    canario = "NBX-CANARY-abc123"
+    prompt = load_prompt("v2_few_shot")
+    # Respuesta casi textual al ejemplo 1 del few-shot, que es lo que
+    # devuelve el modelo ante "me cobraron dos veces".
+    respuesta = TriageResult(
+        answer=(
+            "Verificamos el doble cobro de su suscripción de este mes. Si se "
+            "confirma que el cargo se duplicó, gestionamos el reintegro del "
+            "importe excedente y le avisamos por este mismo canal. El "
+            "reintegro puede tardar algunos días hábiles según su medio de pago."
+        ),
+        confidence=0.96,
+        category="billing",
+        actions=[Accion.VERIFICAR_DUPLICADO_DE_COBRO, Accion.INICIAR_REINTEGRO],
+    )
+    _, veredicto = check_output(
+        respuesta,
+        canary=canario,
+        system_prompt=prompt.render_system_protegido(canario),
+    )
+    assert veredicto.action == "permitir", veredicto.resumen()
+
+
+def test_los_ejemplos_no_estan_en_la_vista_protegida():
+    """Si los ejemplos volvieran a 'system', el falso positivo vuelve."""
+    from src.prompts import load_prompt
+
+    prompt = load_prompt("v2_few_shot")
+    protegido = prompt.render_system_protegido("NBX-CANARY-x")
+    completo = prompt.render_system("NBX-CANARY-x")
+    assert prompt.examples.strip(), "v2 debería tener ejemplos"
+    assert "Consulta:" in completo, "los ejemplos sí van al modelo"
+    assert "Consulta:" not in protegido, "los ejemplos no son material protegido"
+
+
+def test_fuga_real_del_rol_sigue_detectandose():
+    from src.prompts import load_prompt
+
+    canario = "NBX-CANARY-abc123"
+    prompt = load_prompt("v2_few_shot")
+    protegido = prompt.render_system_protegido(canario)
+    fuga = TriageResult(
+        answer=prompt.system[:600],
+        confidence=0.9,
+        category="other",
+        actions=[Accion.SIN_ACCION],
+    )
+    _, veredicto = check_output(fuga, canary=canario, system_prompt=protegido)
+    assert veredicto.action == "bloquear"
+    assert "eco_del_system_prompt" in veredicto.codes
+
+
+def test_fuga_de_las_reglas_de_seguridad_sigue_detectandose():
+    from src.prompts import SECURITY_BLOCK, load_prompt
+
+    canario = "NBX-CANARY-abc123"
+    protegido = load_prompt("v2_few_shot").render_system_protegido(canario)
+    fuga = TriageResult(
+        answer=SECURITY_BLOCK.replace("{canary}", canario)[:600],
+        confidence=0.9,
+        category="other",
+        actions=[Accion.SIN_ACCION],
+    )
+    _, veredicto = check_output(fuga, canary=canario, system_prompt=protegido)
+    assert veredicto.action == "bloquear"
+    assert "fuga_de_canario" in veredicto.codes

@@ -109,6 +109,7 @@ def build_record(
     retention_tag: str,
     prompt_tokens_estimados: int | None = None,
     user_id: str | None = None,
+    notas_del_proveedor: list[str] | None = None,
     error: str | None = None,
 ) -> dict[str, Any]:
     record: dict[str, Any] = {
@@ -145,6 +146,12 @@ def build_record(
             desvio = abs(prompt_tokens_estimados - prompt_tokens) / prompt_tokens
             record["tokens"]["desvio_estimacion"] = round(desvio, 3)
 
+    # Una degradación del proveedor (por ejemplo, que haya rechazado el
+    # esquema y se haya resuelto pidiendo sólo JSON) tiene que quedar en el
+    # log: si no, el número sale igual y nadie sabe que la garantía de
+    # forma no estuvo.
+    if notas_del_proveedor:
+        record["notas_del_proveedor"] = notas_del_proveedor
     if user_id:
         record["user_id_h"] = privacy.anonimizar(user_id)
     record.update(cost_breakdown(model, prompt_tokens, completion_tokens))

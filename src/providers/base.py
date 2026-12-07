@@ -78,6 +78,10 @@ class LLMResponse:
     latency_s: float
     # Diccionario ya parseado cuando el proveedor garantizó el esquema.
     structured: dict | None = None
+    # Anotación cuando la llamada no pudo correr en el modo pedido y se
+    # resolvió de otra forma. Va al log de métricas: una degradación
+    # silenciosa es peor que el problema que evita.
+    nota: str | None = None
 
     @property
     def total_tokens(self) -> int:

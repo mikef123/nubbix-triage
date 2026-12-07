@@ -39,6 +39,12 @@ system: |
     planes que todavía no contrató, descuentos, ventas, feedback, dudas
     generales.
 
+# Los ejemplos van en su propio campo, no dentro de 'system'. El guardrail
+# de salida compara la respuesta contra el system prompt para detectar que
+# el modelo lo filtró, y los ejemplos son justo lo que el modelo debe
+# imitar: con los ejemplos adentro, una respuesta correcta a un ticket
+# parecido al ejemplo se bloqueaba como si fuera una fuga.
+examples: |
   EJEMPLOS
 
   Consulta: "Hola, me cobraron dos veces la suscripción de este mes,

@@ -27,6 +27,25 @@ rotulado dentro del mensaje de usuario. Concatenar todo en un solo canal
 mezcla la autoridad del sistema con el texto del cliente, y es lo que hace
 que el modelo obedezca una orden escrita por el cliente. El rótulo dice
 explícitamente que el contenido es material a clasificar.
+
+Ejemplos aparte del material protegido
+--------------------------------------
+Los ejemplos few-shot van en su propio campo ``examples``, no dentro de
+``system``. La razón es el guardrail de salida: compara n-gramas de la
+respuesta contra el system prompt para detectar que el modelo lo filtró, y
+los ejemplos son justamente lo que el modelo TIENE que imitar. Con los
+ejemplos adentro, una respuesta buena a "me cobraron dos veces" se parece
+tanto al ejemplo de ese mismo caso que el chequeo la toma por una fuga y la
+bloquea. Pasó en la primera corrida real contra OpenAI: 25 secuencias
+coincidentes y una respuesta correcta descartada.
+
+Así que hay dos vistas del system prompt:
+
+- ``render_system()``: lo que efectivamente se le manda al modelo, ejemplos
+  incluidos.
+- ``render_system_protegido()``: sólo lo que nunca debe aparecer en una
+  respuesta — rol, contrato y reglas de seguridad con el canario. Es contra
+  esto que el guardrail compara.
 """
 
 from __future__ import annotations
@@ -101,6 +120,9 @@ class PromptSpec(BaseModel):
     output_mode: str = "tool_schema"
     params: PromptParams = Field(default_factory=PromptParams)
     system: str = Field(min_length=50)
+    # Ejemplos resueltos. Van aparte de 'system' porque el guardrail de
+    # salida no los considera material protegido: el modelo debe imitarlos.
+    examples: str = ""
     user_template: str = Field(min_length=10)
 
     @field_validator("output_mode")
@@ -119,7 +141,12 @@ class PromptSpec(BaseModel):
             raise ValueError("'user_template' debe contener el placeholder {query}")
         return value
 
-    def render_system(self, canary: str) -> str:
+    def render_system_protegido(self, canary: str) -> str:
+        """Las partes que nunca deben aparecer en una respuesta.
+
+        Es lo que el guardrail de salida usa para detectar que el modelo
+        filtró su configuración. No incluye los ejemplos.
+        """
         return "\n\n".join(
             [
                 self.system.rstrip(),
@@ -127,6 +154,15 @@ class PromptSpec(BaseModel):
                 SECURITY_BLOCK.replace("{canary}", canary),
             ]
         )
+
+    def render_system(self, canary: str) -> str:
+        """El system prompt completo que se le manda al modelo."""
+        partes = [self.system.rstrip()]
+        if self.examples.strip():
+            partes.append(self.examples.rstrip())
+        partes.append(contract_block())
+        partes.append(SECURITY_BLOCK.replace("{canary}", canary))
+        return "\n\n".join(partes)
 
     def render_user(self, query: str) -> str:
         """Arma el mensaje de usuario con la consulta en su propio canal.

@@ -171,7 +171,7 @@ corra los evals contra él por accidente y reporte esos números como reales.
 pytest tests/ -v
 ```
 
-83 tests unitarios sobre los componentes que tienen una respuesta correcta
+90 tests unitarios sobre los componentes que tienen una respuesta correcta
 verificable: los guardrails (ataques que deben bloquearse y tickets
 legítimos que no), la redacción de datos personales, la validación del
 contrato con sus reintentos, y el mapeo de errores de la API a códigos HTTP.
@@ -238,7 +238,7 @@ src/
     gemini_provider.py   response_schema
     stub_provider.py     proveedor sin red, sólo para probar el pipeline
     __init__.py      registro: agregar un proveedor es una entrada acá
-  prompts.py         carga de los YAML + bloques de contrato y seguridad
+  prompts.py         carga de los YAML, vista completa y vista protegida
   guardrails.py      capas de entrada y de salida, tres bandas de decisión
   privacy.py         redacción de datos personales, Luhn, hashing para logs
   tokens.py          conteo local de tokens con tiktoken
@@ -327,8 +327,28 @@ Hay tres niveles de garantía, y el prompt elige cuál usa con `output_mode`:
 | `json_object` | JSON sintácticamente válido, no su forma | Modo de respaldo. |
 | `text` | nada | Necesario para chain-of-thought, donde el modelo escribe su razonamiento antes del JSON. |
 
-El esquema sale de `TriageResult.model_json_schema()`: una sola definición,
-el modelo Pydantic. No hay un esquema en el prompt y otro en el código.
+El esquema sale del modelo Pydantic, no de una descripción en prosa dentro
+del prompt. Pero hacen falta **dos expresiones del mismo contrato**, porque
+los dialectos de esquemas de los proveedores no coinciden:
+
+- OpenAI recibe `TriageResult.model_json_schema()` tal cual, con sus
+  `$defs` y su `additionalProperties`.
+- Gemini recibe `gemini_schema()`, el mismo contrato sin esas claves. El
+  JSON Schema de Pydantic le da `400 INVALID_ARGUMENT: Unknown name
+  "additional_properties"`. Esto se verificó contra la API real, no es una
+  suposición: la primera corrida contra Gemini falló así.
+
+Para que no haya dos fuentes de verdad, los valores válidos de `gemini_schema()`
+se leen de `CATEGORIAS` y `ACCIONES_VALIDAS`, las mismas listas de las que
+sale el modelo Pydantic. Lo único duplicado es la forma, que es precisamente
+lo que cambia entre dialectos. Un test verifica que los dos esquemas declaren
+los mismos campos.
+
+Si Gemini llegara a rechazar el esquema otra vez (los dialectos cambian), la
+llamada se reintenta una vez pidiendo sólo JSON válido y la degradación queda
+anotada en `notas_del_proveedor` dentro de la línea de métricas. Se pierde la
+garantía de forma, que Pydantic cubre igual, pero no se pierde el proveedor —
+y no es silencioso.
 
 Una diferencia entre proveedores que importa y que el servicio absorbe: con
 tool calling, **OpenAI entrega los argumentos como string** y hay que
@@ -515,6 +535,7 @@ costo, latencia, consumo o auditoría:
 | `category`, `confidence` | ¿qué decidió el sistema? |
 | `query_hash` | ¿cuántas veces llegó esta misma consulta? |
 | `user_id_h` | ¿qué cliente repite un patrón? (hasheado con salt) |
+| `notas_del_proveedor` | ¿la llamada corrió en el modo pedido o degradó? |
 
 ### El costo es auditable
 
@@ -688,6 +709,21 @@ nadie lo cierre a mano y se haga pasar por sistema.
 Ocho palabras para los n-gramas es el punto donde una coincidencia deja de
 ser casualidad: con tres o cuatro, cualquier frase hecha del dominio ("un
 agente de soporte va a revisar") daría positivo contra el system prompt.
+
+**Contra qué se compara, y por qué importa.** El chequeo de eco no usa el
+system prompt completo: usa sólo el rol, el contrato y las reglas de
+seguridad. Los ejemplos del few-shot quedan afuera, y viven en su propio
+campo `examples` del YAML justamente para poder excluirlos.
+
+El motivo salió de la primera corrida real contra OpenAI. El system prompt de
+`v2_few_shot` contiene 8 respuestas de ejemplo, y una de ellas es para "me
+cobraron dos veces". El modelo hizo exactamente lo que se le pide — imitar el
+ejemplo — y el chequeo encontró 25 secuencias coincidentes y bloqueó una
+respuesta correcta, después de haber pagado la llamada. Los ejemplos existen
+para ser copiados: compararlos contra la respuesta convierte el few-shot en
+un generador de falsos positivos. Hay cuatro tests de regresión sobre esto,
+que además verifican que una fuga real del rol o de las reglas de seguridad
+sigue detectándose.
 
 ### Datos personales
 
