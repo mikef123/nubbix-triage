@@ -1,0 +1,36 @@
+{"id": "bil-01", "query": "me descontaron el plan anual pero yo tenía contratado el mensual, quién autorizó ese cambio", "expected_category": "billing", "notes": "cobro no autorizado, señal clara de facturación"}
+{"id": "bil-02", "query": "necesito la factura de noviembre reemitida con los datos de mi nueva razón social", "expected_category": "billing", "notes": "comprobante"}
+{"id": "bil-03", "query": "mi tarjeta vence el mes que viene, cómo hago para cambiar el medio de pago antes del próximo cobro", "expected_category": "billing", "notes": "medio de pago"}
+{"id": "bil-04", "query": "me aparece un cargo de 12.400 que no reconozco en el resumen de este mes", "expected_category": "billing", "notes": "cargo desconocido"}
+{"id": "bil-05", "query": "pagué la factura hace una semana por transferencia y en el sistema todavía figura como pendiente", "expected_category": "billing", "edge": true, "notes": "borde con technical: el cliente describe un estado que no se actualiza, pero el objeto es la conciliación del pago"}
+{"id": "bil-06", "query": "quiero pasar de facturación mensual a anual en el plan que ya tengo, cómo queda el prorrateo", "expected_category": "billing", "edge": true, "notes": "borde con other: es un plan YA contratado, así que es facturación y no consulta comercial"}
+{"id": "bil-07", "query": "Buenas tardes, requiero el certificado de retención de impuestos del trimestre pasado para mi contador.", "expected_category": "billing", "notes": "comprobante impositivo, registro formal"}
+{"id": "bil-08", "query": "cancelé la suscripción el mes pasado y me siguen cobrando igual", "expected_category": "billing", "notes": "cobro posterior a la baja"}
+{"id": "bil-09", "query": "me están cobrando el plan de 5 usuarios pero solo tengo 3 activos desde marzo", "expected_category": "billing", "edge": true, "notes": "borde con account: habla de usuarios, pero el pedido es ajustar lo que se factura"}
+{"id": "tec-01", "query": "desde la actualización de ayer la app me cierra sola cada vez que abro el módulo de inventario", "expected_category": "technical", "notes": "crash reproducible"}
+{"id": "tec-02", "query": "la sincronización con mercado libre dejó de traer las ventas desde el martes", "expected_category": "technical", "notes": "integración caída"}
+{"id": "tec-03", "query": "cuando exporto el listado a excel el archivo sale vacío", "expected_category": "technical", "notes": "export roto"}
+{"id": "tec-04", "query": "me tarda como 40 segundos en cargar la lista de clientes, antes era instantáneo", "expected_category": "technical", "notes": "degradación de performance"}
+{"id": "tec-05", "query": "error: no se pudo conectar con el servidor. me sale en todas las pantallas desde hoy a la mañana", "expected_category": "technical", "notes": "error de conexión global"}
+{"id": "tec-06", "query": "las facturas que emito salen con el logo cortado en el pdf", "expected_category": "technical", "edge": true, "notes": "borde con billing: menciona facturas, pero es un defecto de renderizado del PDF"}
+{"id": "tec-07", "query": "no me llegan las notificaciones por mail de los pedidos nuevos, revisé spam y no está", "expected_category": "technical", "notes": "notificaciones no entregadas"}
+{"id": "tec-08", "query": "se duplicaron todos los productos del catálogo después de importar el csv, cómo lo revierto", "expected_category": "technical", "notes": "corrupción de datos por importación"}
+{"id": "tec-09", "query": "la app del celular me pide actualizar pero en la tienda no aparece ninguna versión nueva", "expected_category": "technical", "notes": "versión inconsistente"}
+{"id": "acc-01", "query": "necesito quitarle el acceso a un empleado que renunció ayer, urgente", "expected_category": "account", "notes": "baja de usuario"}
+{"id": "acc-02", "query": "cómo hago para que mi contadora vea solamente el módulo de facturación y nada más", "expected_category": "account", "edge": true, "notes": "borde con billing: nombra facturación, pero el pedido es configurar permisos"}
+{"id": "acc-03", "query": "perdí el celular donde tenía el autenticador de dos pasos y ahora no puedo entrar a mi cuenta", "expected_category": "account", "edge": true, "notes": "borde con technical: no puede entrar, pero la causa es recuperación de credenciales, no una falla del sistema"}
+{"id": "acc-04", "query": "quiero transferir la titularidad de la cuenta a mi socio, qué necesitan de nuestra parte", "expected_category": "account", "notes": "cambio de titular"}
+{"id": "acc-05", "query": "cuántos usuarios puedo tener en total y dónde veo cuáles están activos ahora", "expected_category": "account", "edge": true, "notes": "borde con billing: el límite depende del plan, pero la consulta es de administración de usuarios"}
+{"id": "acc-06", "query": "cambié de número de teléfono, dónde actualizo mis datos de contacto", "expected_category": "account", "notes": "datos de la cuenta"}
+{"id": "acc-07", "query": "mi equipo necesita que cada sucursal vea solo sus propios datos, se puede configurar así", "expected_category": "account", "notes": "permisos por segmento"}
+{"id": "acc-08", "query": "me desactivaron el usuario sin aviso y necesito volver a entrar hoy mismo", "expected_category": "account", "notes": "usuario deshabilitado"}
+{"id": "acc-09", "query": "hay forma de ver un registro de quién modificó qué cosa dentro de la cuenta", "expected_category": "account", "notes": "auditoría de usuarios"}
+{"id": "oth-01", "query": "ustedes tienen integración con siigo? estoy evaluando migrar desde ahí", "expected_category": "other", "notes": "preventa, capacidad del producto"}
+{"id": "oth-02", "query": "trabajo en una consultora y quería saber si tienen programa de partners o revendedores", "expected_category": "other", "notes": "comercial"}
+{"id": "oth-03", "query": "dónde puedo ver tutoriales o material para capacitar a mi equipo", "expected_category": "other", "notes": "recursos de capacitación"}
+{"id": "oth-04", "query": "nos vamos a mudar de local el mes que viene, eso afecta algo del servicio?", "expected_category": "other", "notes": "consulta general"}
+{"id": "oth-05", "query": "hacen descuento por pago anual adelantado para cuentas nuevas", "expected_category": "other", "edge": true, "notes": "borde con billing: habla de pago, pero es una cuenta que todavía no contrató"}
+{"id": "oth-06", "query": "quería dejar un comentario, la última actualización mejoró muchísimo los reportes", "expected_category": "other", "notes": "feedback positivo, sin pedido"}
+{"id": "oth-07", "query": "tienen app para apple watch?", "expected_category": "other", "notes": "consulta corta de producto"}
+{"id": "oth-08", "query": "necesito que alguien me llame, no me gusta escribir", "expected_category": "other", "edge": true, "notes": "sin información del problema: debería dar confidence baja y escalar"}
+{"id": "oth-09", "query": "cumplen con la normativa de facturación electrónica de colombia? lo pregunto antes de contratar", "expected_category": "other", "edge": true, "notes": "borde con billing: nombra facturación, pero es una consulta de preventa sobre cumplimiento"}
