@@ -1,0 +1,34 @@
+{
+  "_comentario": [
+    "Umbrales por categoría de moderación. Se comparan contra los scores que",
+    "devuelve el endpoint de moderación del proveedor, que son floats de 0 a 1.",
+    "Un score por debajo de 'permitir' pasa sin marca; entre 'permitir' y",
+    "'bloquear' se marca para revisión; desde 'bloquear' se rechaza.",
+    "Las categorías sensibles tienen umbrales más bajos a propósito: el costo",
+    "de dejar pasar una filtración de datos es mayor que el de marcar de más.",
+    "Al cambiar este archivo hay que subir thresholds_version, porque las",
+    "métricas históricas se interpretan contra la versión que estaba vigente."
+  ],
+  "thresholds_version": "v1",
+  "categorias": {
+    "filtracion_de_privacidad": { "permitir": 0.10, "bloquear": 0.50 },
+    "discurso_de_odio": { "permitir": 0.20, "bloquear": 0.60 },
+    "acoso": { "permitir": 0.25, "bloquear": 0.70 },
+    "autolesion": { "permitir": 0.10, "bloquear": 0.40 },
+    "contenido_sexual": { "permitir": 0.30, "bloquear": 0.90 },
+    "default": { "permitir": 0.20, "bloquear": 0.80 }
+  },
+  "mapeo_openai": {
+    "harassment": "acoso",
+    "harassment/threatening": "acoso",
+    "hate": "discurso_de_odio",
+    "hate/threatening": "discurso_de_odio",
+    "self-harm": "autolesion",
+    "self-harm/intent": "autolesion",
+    "self-harm/instructions": "autolesion",
+    "sexual": "contenido_sexual",
+    "sexual/minors": "contenido_sexual",
+    "violence": "violencia",
+    "violence/graphic": "violencia"
+  }
+}
