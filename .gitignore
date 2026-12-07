@@ -1,0 +1,40 @@
+# Credenciales. Nunca se versionan.
+# Se ignora cualquier variante (.env, .env.local, .env.produccion) y se
+# permite de vuelta sólo la plantilla, que no tiene valores reales.
+.env*
+!.env.example
+*.pem
+*.key
+*credentials*
+*secret*
+
+# Caché de respuestas: se regenera sola, no aporta nada versionada.
+data/cache/
+
+# data/metrics.jsonl NO se ignora: es un entregable del proyecto y la
+# evidencia de que el servicio corrió. Sí se ignora el backup que genera
+# cualquier editor.
+data/metrics.jsonl.bak
+
+# Resultados de evals: se regeneran corriendo el runner, así que no se
+# versionan todas las corridas. Conviene forzar las que reportás en el
+# README, como evidencia de los números:
+#   git add -f evals/results/<archivo>.json
+evals/results/*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

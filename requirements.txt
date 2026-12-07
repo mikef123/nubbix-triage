@@ -1,0 +1,20 @@
+# Dependencias del servicio de triage.
+# Versiones fijas para que un clon nuevo corra igual que esta entrega.
+
+# --- Núcleo ---------------------------------------------------------------
+openai==3.65.0          # cliente del proveedor OpenAI
+google-genai==3.7.0     # cliente del proveedor Google Gemini
+pydantic==2.13.5        # contrato de salida y validación de los prompts
+PyYAML==6.0.3           # carga de los prompts versionados
+python-dotenv==1.2.3    # lectura del archivo .env
+tiktoken==0.14.0        # conteo local de tokens (tokenizer de OpenAI)
+
+# --- API HTTP (extra credit) ---------------------------------------------
+# El CLI es el entregable de la consigna y funciona sin estas dos.
+fastapi==0.165.2
+uvicorn==0.54.0
+
+# --- Desarrollo -----------------------------------------------------------
+# Tests unitarios de guardrails, privacidad, contrato y API. No son los
+# evals: los evals son un script y dan un score, no un booleano.
+pytest==9.1.1
