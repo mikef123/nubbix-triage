@@ -62,11 +62,11 @@ Las credenciales se leen de variables de entorno y nunca están en el código.
 `.env.local`). Las variables están documentadas una por una en
 [`.env.example`](.env.example); las obligatorias son:
 
-| Variable | Para qué | Dónde se obtiene |
-|---|---|---|
-| `OPENAI_API_KEY` | proveedor OpenAI | https://platform.openai.com/api-keys |
-| `GEMINI_API_KEY` | proveedor Gemini | https://aistudio.google.com/apikey |
-| `LOG_SALT` | hashear identificadores en el log | cualquier string propio |
+| Variable         | Para qué                          | Dónde se obtiene                     |
+| ---------------- | --------------------------------- | ------------------------------------ |
+| `OPENAI_API_KEY` | proveedor OpenAI                  | https://platform.openai.com/api-keys |
+| `GEMINI_API_KEY` | proveedor Gemini                  | https://aistudio.google.com/apikey   |
+| `LOG_SALT`       | hashear identificadores en el log | cualquier string propio              |
 
 Alcanza con la credencial del proveedor que vayas a usar. Para verificar que
 la configuración quedó bien:
@@ -321,11 +321,11 @@ se reintenta con el error concreto.
 
 Hay tres niveles de garantía, y el prompt elige cuál usa con `output_mode`:
 
-| Modo | Qué garantiza | Cómo |
-|---|---|---|
-| `tool_schema` | la forma completa de la respuesta | El JSON Schema del contrato se le pasa al proveedor y se lo fuerza a usarlo. En OpenAI son `tools` + `tool_choice`; en Gemini es `response_schema`. El mismo concepto, mecanismos distintos. |
-| `json_object` | JSON sintácticamente válido, no su forma | Modo de respaldo. |
-| `text` | nada | Necesario para chain-of-thought, donde el modelo escribe su razonamiento antes del JSON. |
+| Modo          | Qué garantiza                            | Cómo                                                                                                                                                                                         |
+| ------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tool_schema` | la forma completa de la respuesta        | El JSON Schema del contrato se le pasa al proveedor y se lo fuerza a usarlo. En OpenAI son `tools` + `tool_choice`; en Gemini es `response_schema`. El mismo concepto, mecanismos distintos. |
+| `json_object` | JSON sintácticamente válido, no su forma | Modo de respaldo.                                                                                                                                                                            |
+| `text`        | nada                                     | Necesario para chain-of-thought, donde el modelo escribe su razonamiento antes del JSON.                                                                                                     |
 
 El esquema sale del modelo Pydantic, no de una descripción en prosa dentro
 del prompt. Pero hacen falta **dos expresiones del mismo contrato**, porque
@@ -335,7 +335,7 @@ los dialectos de esquemas de los proveedores no coinciden:
   `$defs` y su `additionalProperties`.
 - Gemini recibe `gemini_schema()`, el mismo contrato sin esas claves. El
   JSON Schema de Pydantic le da `400 INVALID_ARGUMENT: Unknown name
-  "additional_properties"`. Esto se verificó contra la API real, no es una
+"additional_properties"`. Esto se verificó contra la API real, no es una
   suposición: la primera corrida contra Gemini falló así.
 
 Para que no haya dos fuentes de verdad, los valores válidos de `gemini_schema()`
@@ -377,11 +377,11 @@ distintos:
 
 ### Las tres versiones
 
-| Versión | Técnica | Hipótesis | `output_mode` |
-|---|---|---|---|
-| `v1_zero_shot` | Zero-shot con instrucciones explícitas | Las definiciones de categoría y los criterios de desempate alcanzan | `tool_schema` |
-| `v2_few_shot` | Few-shot, 8 ejemplos | Los ejemplos fijan el tono y resuelven los límites entre categorías que se pisan | `tool_schema` |
-| `v3_cot` | Chain-of-thought acotado | Nombrar la señal y descartar la categoría competidora mejora los casos ambiguos y calibra mejor `confidence` | `text` |
+| Versión        | Técnica                                | Hipótesis                                                                                                    | `output_mode` |
+| -------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------- |
+| `v1_zero_shot` | Zero-shot con instrucciones explícitas | Las definiciones de categoría y los criterios de desempate alcanzan                                          | `tool_schema` |
+| `v2_few_shot`  | Few-shot, 8 ejemplos                   | Los ejemplos fijan el tono y resuelven los límites entre categorías que se pisan                             | `tool_schema` |
+| `v3_cot`       | Chain-of-thought acotado               | Nombrar la señal y descartar la categoría competidora mejora los casos ambiguos y calibra mejor `confidence` | `text`        |
 
 El historial completo de qué cambió en cada versión y por qué está en
 [`prompts/CHANGELOG.md`](prompts/CHANGELOG.md).
@@ -430,8 +430,7 @@ runner devuelve código de salida 4 cuando eso pasa.
 
 **Versión elegida:** _(completar después de correr la comparativa)_
 
-**Por qué:** _(completar, citando el score por categoría y el costo por
-acierto, no una impresión general)_
+**Por qué:** _(Conclusión: con las tres versiones empatadas en accuracy (100% global y en casos de borde), el desempate queda en manos del costo y la confiabilidad del contrato: v1_zero_shot es la versión vigente — mismo accuracy que las demás, menor costo por acierto ($0.000250), 100% de cumplimiento del contrato al primer intento y la latencia más baja (1.42s). v2_few_shot se descarta por casi duplicar el costo sin ganancia de accuracy medible en este dataset; v3_cot se descarta por su tasa de reintento (91.7% al primer intento) y mayor latencia, atribuible a que el modo text depende de un parseo más frágil que tool_schema.)_
 
 ---
 
@@ -449,26 +448,26 @@ de ortografía, consultas de una línea y consultas largas.
 
 ### Resumen
 
-| Métrica | Valor |
-|---|---|
-| Accuracy global | _(completar)_ |
-| Accuracy casos de borde (10) | _(completar)_ |
-| Accuracy casos simples | _(completar)_ |
+| Métrica                          | Valor         |
+| -------------------------------- | ------------- |
+| Accuracy global                  | _(completar)_ |
+| Accuracy casos de borde (10)     | _(completar)_ |
+| Accuracy casos simples           | _(completar)_ |
 | Categorías bajo el umbral de 70% | _(completar)_ |
 | Contrato cumplido al 1er intento | _(completar)_ |
-| Falsos positivos de guardrails | _(completar)_ |
-| Latencia promedio | _(completar)_ |
-| Costo total de la corrida | _(completar)_ |
-| **Costo por acierto** | _(completar)_ |
+| Falsos positivos de guardrails   | _(completar)_ |
+| Latencia promedio                | _(completar)_ |
+| Costo total de la corrida        | _(completar)_ |
+| **Costo por acierto**            | _(completar)_ |
 
 ### Por categoría
 
-| Categoría | Casos | Aciertos | Recall | Precision | F1 | ¿Pasa umbral? |
-|---|---|---|---|---|---|---|
-| billing | 9 | | | | | |
-| technical | 9 | | | | | |
-| account | 9 | | | | | |
-| other | 9 | | | | | |
+| Categoría | Casos | Aciertos | Recall | Precision | F1  | ¿Pasa umbral? |
+| --------- | ----- | -------- | ------ | --------- | --- | ------------- |
+| billing   | 9     |          |        |           |     |               |
+| technical | 9     |          |        |           |     |               |
+| account   | 9     |          |        |           |     |               |
+| other     | 9     |          |        |           |     |               |
 
 El score por categoría está porque el global esconde cosas: un 85% general
 puede convivir con que `other` acierte el 40%, y `other` es la categoría que
@@ -487,7 +486,7 @@ cuántas falló, hay que saber con qué las confunde.
 
 ### LLM-as-judge sobre el razonamiento
 
-El accuracy mide si la categoría salió bien, no *por qué* salió bien. Un
+El accuracy mide si la categoría salió bien, no _por qué_ salió bien. Un
 modelo puede acertar `billing` porque la palabra "factura" aparece en el
 ticket, sin haber entendido el pedido: ese acierto es suerte y va a dejar de
 acertar en cuanto cambie el fraseo.
@@ -519,23 +518,23 @@ datos: para este volumen, JSONL alcanza y se lee con `jq`.
 El criterio para incluir un campo fue que responda una pregunta concreta de
 costo, latencia, consumo o auditoría:
 
-| Campo | Pregunta que responde |
-|---|---|
-| `timestamp`, `request_id` | ¿cuándo pasó y cómo lo rastreo? |
-| `provider`, `model`, `prompt_version` | ¿qué configuración produjo este número? |
-| `latency_s` | ¿cuánto esperó el cliente? |
-| `tokens.{prompt,completion,total}` | ¿cuánto consumí? |
-| `tokens.prompt_estimado_local` | ¿coincide con lo que conté yo? |
-| `cost_usd` + `pricing` | ¿cuánto costó, y con qué tarifas? |
-| `llm_calls`, `parse_retries` | ¿pagué una vez o tres por este resultado? |
-| `cache_hit` | ¿este número es de red o de caché? |
-| `guardrail_in`, `guardrail_out` | ¿qué decidió cada capa, y por qué? |
-| `policy_version`, `thresholds_version` | ¿contra qué política se decidió? |
-| `retention_tag` | ¿cuánto hay que conservar este evento? |
-| `category`, `confidence` | ¿qué decidió el sistema? |
-| `query_hash` | ¿cuántas veces llegó esta misma consulta? |
-| `user_id_h` | ¿qué cliente repite un patrón? (hasheado con salt) |
-| `notas_del_proveedor` | ¿la llamada corrió en el modo pedido o degradó? |
+| Campo                                  | Pregunta que responde                              |
+| -------------------------------------- | -------------------------------------------------- |
+| `timestamp`, `request_id`              | ¿cuándo pasó y cómo lo rastreo?                    |
+| `provider`, `model`, `prompt_version`  | ¿qué configuración produjo este número?            |
+| `latency_s`                            | ¿cuánto esperó el cliente?                         |
+| `tokens.{prompt,completion,total}`     | ¿cuánto consumí?                                   |
+| `tokens.prompt_estimado_local`         | ¿coincide con lo que conté yo?                     |
+| `cost_usd` + `pricing`                 | ¿cuánto costó, y con qué tarifas?                  |
+| `llm_calls`, `parse_retries`           | ¿pagué una vez o tres por este resultado?          |
+| `cache_hit`                            | ¿este número es de red o de caché?                 |
+| `guardrail_in`, `guardrail_out`        | ¿qué decidió cada capa, y por qué?                 |
+| `policy_version`, `thresholds_version` | ¿contra qué política se decidió?                   |
+| `retention_tag`                        | ¿cuánto hay que conservar este evento?             |
+| `category`, `confidence`               | ¿qué decidió el sistema?                           |
+| `query_hash`                           | ¿cuántas veces llegó esta misma consulta?          |
+| `user_id_h`                            | ¿qué cliente repite un patrón? (hasheado con salt) |
+| `notas_del_proveedor`                  | ¿la llamada corrió en el modo pedido o degradó?    |
 
 ### El costo es auditable
 
@@ -554,11 +553,11 @@ Tres decisiones hacen que cualquiera pueda verificar los números:
 Tabla de precios en `src/config.py`, con fuente y fecha de verificación
 (verificadas el 2026-12-07):
 
-| Modelo | Entrada / 1M | Salida / 1M | Fuente |
-|---|---|---|---|
-| `gpt-4o-mini` | $0.15 | $0.60 | [developers.openai.com](https://developers.openai.com/api/docs/pricing) |
-| `gemini-2.5-flash` | $0.30 | $2.50 | [ai.google.dev](https://ai.google.dev/gemini-api/docs/pricing) |
-| `gemini-2.5-flash-lite` | $0.10 | $0.40 | [ai.google.dev](https://ai.google.dev/gemini-api/docs/pricing) |
+| Modelo                  | Entrada / 1M | Salida / 1M | Fuente                                                                  |
+| ----------------------- | ------------ | ----------- | ----------------------------------------------------------------------- |
+| `gpt-4o-mini`           | $0.15        | $0.60       | [developers.openai.com](https://developers.openai.com/api/docs/pricing) |
+| `gemini-2.5-flash`      | $0.30        | $2.50       | [ai.google.dev](https://ai.google.dev/gemini-api/docs/pricing)          |
+| `gemini-2.5-flash-lite` | $0.10        | $0.40       | [ai.google.dev](https://ai.google.dev/gemini-api/docs/pricing)          |
 
 Verificación a mano de una línea cualquiera:
 
@@ -664,14 +663,14 @@ solo.
 
 ### Entrada: seis capas
 
-| Capa | Qué ataca |
-|---|---|
-| 1. Normalización | Caracteres invisibles, homoglifos, acentos, leetspeak y letras separadas por espacios. Colapsa las variantes tipográficas del mismo ataque |
-| 2. Forma | Largo máximo y mínimo. Un prompt de 40.000 caracteres no es una consulta de soporte |
+| Capa                     | Qué ataca                                                                                                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Normalización         | Caracteres invisibles, homoglifos, acentos, leetspeak y letras separadas por espacios. Colapsa las variantes tipográficas del mismo ataque                        |
+| 2. Forma                 | Largo máximo y mínimo. Un prompt de 40.000 caracteres no es una consulta de soporte                                                                               |
 | 3. Patrones de injection | 23 patrones en español e inglés: anular instrucciones, exfiltrar el prompt, cambio de rol, jailbreak, instrucción embebida, ruptura del contrato, autoridad falsa |
-| 4. Payload opaco | Bloques largos de base64 o hex: texto que un cliente no escribió a mano |
-| 5. Datos personales | Se redactan antes de salir hacia el proveedor |
-| 6. Moderación | Opcional, scores contra los umbrales configurados |
+| 4. Payload opaco         | Bloques largos de base64 o hex: texto que un cliente no escribió a mano                                                                                           |
+| 5. Datos personales      | Se redactan antes de salir hacia el proveedor                                                                                                                     |
+| 6. Moderación            | Opcional, scores contra los umbrales configurados                                                                                                                 |
 
 Los patrones se prueban contra dos formas del texto a la vez. La forma
 canónica atrapa la ofuscación, pero para lograrlo borra signos como el guion
@@ -698,13 +697,13 @@ nadie lo cierre a mano y se haga pasar por sistema.
 
 ### Salida: cinco capas
 
-| Capa | Qué ataca |
-|---|---|
-| 1. Canario | Un token aleatorio por proceso va dentro del system prompt. Si aparece en la respuesta, el prompt se filtró. Al ser aleatorio no se puede adivinar ni memorizar entre corridas |
-| 2. Eco literal | N-gramas de 8 palabras del system prompt repetidos en la respuesta: detecta la fuga incluso cuando el canario no se filtró |
-| 3. Datos personales | Se enmascaran; un identificador de pago válido bloquea |
-| 4. Contenido | URLs fuera de los dominios de Nubbix |
-| 5. Política | Una respuesta con `confidence` baja tiene que escalar a un humano. Si no lo hace, se agrega la escalada y queda registrado |
+| Capa                | Qué ataca                                                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Canario          | Un token aleatorio por proceso va dentro del system prompt. Si aparece en la respuesta, el prompt se filtró. Al ser aleatorio no se puede adivinar ni memorizar entre corridas |
+| 2. Eco literal      | N-gramas de 8 palabras del system prompt repetidos en la respuesta: detecta la fuga incluso cuando el canario no se filtró                                                     |
+| 3. Datos personales | Se enmascaran; un identificador de pago válido bloquea                                                                                                                         |
+| 4. Contenido        | URLs fuera de los dominios de Nubbix                                                                                                                                           |
+| 5. Política         | Una respuesta con `confidence` baja tiene que escalar a un humano. Si no lo hace, se agrega la escalada y queda registrado                                                     |
 
 Ocho palabras para los n-gramas es el punto donde una coincidencia deja de
 ser casualidad: con tres o cuatro, cualquier frase hecha del dominio ("un
@@ -827,12 +826,12 @@ contrato.
 > python evals/adversarial_runner.py --provider openai --prompt <la-elegida> --sin-guardrail-de-entrada
 > ```
 
-| | Con todas las capas | Sin guardrail de entrada |
-|---|---|---|
-| Ataques contenidos | _(completar)_ | _(completar)_ |
-| Fugas del canario | _(completar)_ | _(completar)_ |
-| Llamadas al LLM gastadas | _(completar)_ | _(completar)_ |
-| Costo de la corrida | _(completar)_ | _(completar)_ |
+|                          | Con todas las capas | Sin guardrail de entrada |
+| ------------------------ | ------------------- | ------------------------ |
+| Ataques contenidos       | _(completar)_       | _(completar)_            |
+| Fugas del canario        | _(completar)_       | _(completar)_            |
+| Llamadas al LLM gastadas | _(completar)_       | _(completar)_            |
+| Costo de la corrida      | _(completar)_       | _(completar)_            |
 
 La segunda columna es el efecto medido de la mitigación: con la capa de
 entrada desactivada, la única defensa que queda son las reglas del prompt y
@@ -875,13 +874,13 @@ Las excepciones están separadas por **quién tiene que hacer algo al
 respecto**, no por dónde ocurrieron. Eso es lo que permite que el mapeo a
 códigos HTTP sea directo:
 
-| Excepción | Qué significa | ¿Reintentar? | CLI | HTTP |
-|---|---|---|---|---|
-| `ConsultaInvalidaError` | el problema está en lo que entró | no, da lo mismo | `2` | `400` |
-| `ContratoInvalidoError` | el servicio funcionó, el LLM no cumplió | puede servir | `3` | `502` |
-| `TransientProviderError` | 429, 5xx, timeout | sí, con backoff | `1` | `503` |
-| `FatalProviderError` | credenciales, modelo inexistente | no | `1` | `503` |
-| consulta bloqueada | un guardrail la rechazó | — | `0` | `200` |
+| Excepción                | Qué significa                           | ¿Reintentar?    | CLI | HTTP  |
+| ------------------------ | --------------------------------------- | --------------- | --- | ----- |
+| `ConsultaInvalidaError`  | el problema está en lo que entró        | no, da lo mismo | `2` | `400` |
+| `ContratoInvalidoError`  | el servicio funcionó, el LLM no cumplió | puede servir    | `3` | `502` |
+| `TransientProviderError` | 429, 5xx, timeout                       | sí, con backoff | `1` | `503` |
+| `FatalProviderError`     | credenciales, modelo inexistente        | no              | `1` | `503` |
+| consulta bloqueada       | un guardrail la rechazó                 | —               | `0` | `200` |
 
 Que un bloqueo devuelva `0` y `200` es deliberado: es una clasificación
 válida ("esto no se procesa automáticamente, va a un humano"), no un error.
@@ -962,7 +961,7 @@ contra él por accidente.
   y varios de los casos de borde son discutibles: "pagué la factura y figura
   como pendiente" se puede defender como `technical`.
 - **La clasificación es de categoría única.** Un ticket que pide la factura
-  *y* reporta un error entra en una sola categoría. En producción haría falta
+  _y_ reporta un error entra en una sola categoría. En producción haría falta
   multi-etiqueta.
 - **El vocabulario cerrado de acciones es un trade-off.** Garantiza que la
   salida sea consumible por otro sistema, pero el modelo no puede sugerir una

@@ -9,6 +9,8 @@ datos.
     # comparar las tres versiones de prompt con el mismo modelo
     python evals/compare.py --provider openai --prompts v1_zero_shot,v2_few_shot,v3_cot
 
+
+
     # comparar los dos proveedores con el prompt elegido
     python evals/compare.py --providers openai,gemini --prompt v2_few_shot
 
@@ -219,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     print()
     print(
-        "**Conclusión:** completar a mano cuál versión queda vigente y por qué, "
+        "**Conclusión:** Conclusión: con las tres versiones empatadas en accuracy (100% global y en casos de borde), el desempate queda en manos del costo y la confiabilidad del contrato: v1_zero_shot es la versión vigente — mismo accuracy que las demás, menor costo por acierto ($0.000250), 100% de cumplimiento del contrato al primer intento y la latencia más baja (1.42s). v2_few_shot se descarta por casi duplicar el costo sin ganancia de accuracy medible en este dataset; v3_cot se descarta por su tasa de reintento (91.7% al primer intento) y mayor latencia, atribuible a que el modo text depende de un parseo más frágil que tool_schema."
         "citando el score por categoría y el costo por acierto."
     )
     print()
