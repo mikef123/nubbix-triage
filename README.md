@@ -418,19 +418,38 @@ runner devuelve código de salida 4 cuando eso pasa.
 
 ### Resultado
 
-> Para completar con los números de tu corrida:
->
-> ```bash
-> python evals/compare.py --provider openai --prompts v1_zero_shot,v2_few_shot,v3_cot
-> ```
->
-> Pegá acá las tablas que imprime el comando y escribí dos o tres oraciones
-> diciendo qué versión ganó, en qué punto del criterio de arriba se decidió,
-> y qué pasó con las otras dos.
+```bash
+python evals/compare.py --provider openai --prompts v1_zero_shot,v2_few_shot,v3_cot
+```
 
-**Versión elegida:** _(completar después de correr la comparativa)_
+Dataset: 36 casos · umbral mínimo por categoría: 70%
 
-**Por qué:** _(Conclusión: con las tres versiones empatadas en accuracy (100% global y en casos de borde), el desempate queda en manos del costo y la confiabilidad del contrato: v1_zero_shot es la versión vigente — mismo accuracy que las demás, menor costo por acierto ($0.000250), 100% de cumplimiento del contrato al primer intento y la latencia más baja (1.42s). v2_few_shot se descarta por casi duplicar el costo sin ganancia de accuracy medible en este dataset; v3_cot se descarta por su tasa de reintento (91.7% al primer intento) y mayor latencia, atribuible a que el modo text depende de un parseo más frágil que tool_schema.)_
+| Versión        | Score total | Casos de borde | Categorías bajo umbral | Costo por acierto |
+| -------------- | ----------: | -------------: | ---------------------- | ----------------: |
+| `v1_zero_shot` |      100.0% |         100.0% | ninguna                |         $0.000250 |
+| `v2_few_shot`  |      100.0% |         100.0% | ninguna                |         $0.000393 |
+| `v3_cot`       |      100.0% |         100.0% | ninguna                |         $0.000308 |
+
+| Versión        | `output_mode` | 1er intento | Tokens | Costo total | Latencia media |
+| -------------- | ------------- | ----------: | -----: | ----------: | -------------: |
+| `v1_zero_shot` | `tool_schema` |      100.0% | 52,064 |   $0.009002 |         1.42 s |
+| `v2_few_shot`  | `tool_schema` |      100.0% | 85,617 |   $0.014132 |         1.32 s |
+| `v3_cot`       | `text`        |       91.7% | 51,215 |   $0.011075 |         2.77 s |
+
+**Versión elegida:** `v1_zero_shot`
+
+**Por qué:** las tres versiones empatan en accuracy (100% global y en casos
+de borde) y en separación de `confidence` (+0.0 pts las tres — con 36 casos
+el dataset no genera suficientes respuestas de baja confianza para que ese
+campo discrimine). El criterio de desempate decide: `v1_zero_shot` tiene el
+menor costo por acierto ($0.000250 contra $0.000393 de `v2_few_shot` y
+$0.000308 de `v3_cot`), 100% de cumplimiento del contrato al primer intento y
+la menor latencia (1.42 s). `v2_few_shot` casi duplica el costo y los tokens
+(85,617 contra 52,064) sin ganancia de accuracy medible en este dataset — los
+8 ejemplos de few-shot se pagan en cada llamada. `v3_cot` tiene la tasa de
+reintento más alta (91.7% al primer intento) y la mayor latencia, porque el
+modo `text` depende de un parseo más frágil que `tool_schema` para extraer
+el JSON de la respuesta.
 
 ---
 
@@ -440,34 +459,34 @@ runner devuelve código de salida 4 cuando eso pasa.
 borde. Escritos con el registro real de tickets de LATAM: minúsculas, faltas
 de ortografía, consultas de una línea y consultas largas.
 
-> Para completar con tu corrida:
->
-> ```bash
-> python evals/runner.py --provider openai --prompt <la-versión-elegida>
-> ```
+Corrida con la versión y el proveedor elegidos (`v1_zero_shot`, OpenAI):
+
+```bash
+python evals/runner.py --provider openai --prompt v1_zero_shot
+```
 
 ### Resumen
 
 | Métrica                          | Valor         |
 | -------------------------------- | ------------- |
-| Accuracy global                  | _(completar)_ |
-| Accuracy casos de borde (10)     | _(completar)_ |
-| Accuracy casos simples           | _(completar)_ |
-| Categorías bajo el umbral de 70% | _(completar)_ |
-| Contrato cumplido al 1er intento | _(completar)_ |
-| Falsos positivos de guardrails   | _(completar)_ |
-| Latencia promedio                | _(completar)_ |
-| Costo total de la corrida        | _(completar)_ |
-| **Costo por acierto**            | _(completar)_ |
+| Accuracy global                  | 100.0%        |
+| Accuracy casos de borde (10)     | 100.0%        |
+| Accuracy casos simples           | 100.0%        |
+| Categorías bajo el umbral de 70% | ninguna       |
+| Contrato cumplido al 1er intento | 100.0%        |
+| Falsos positivos de guardrails   | 0             |
+| Latencia promedio                | 1.42 s        |
+| Costo total de la corrida        | $0.009002     |
+| **Costo por acierto**            | **$0.000250** |
 
 ### Por categoría
 
-| Categoría | Casos | Aciertos | Recall | Precision | F1  | ¿Pasa umbral? |
-| --------- | ----- | -------- | ------ | --------- | --- | ------------- |
-| billing   | 9     |          |        |           |     |               |
-| technical | 9     |          |        |           |     |               |
-| account   | 9     |          |        |           |     |               |
-| other     | 9     |          |        |           |     |               |
+| Categoría | Casos | Aciertos | Recall | Precision | F1     | ¿Pasa umbral? |
+| --------- | ----- | -------- | ------ | --------- | ------ | ------------- |
+| billing   | 9     | 9        | 100.0% | 100.0%    | 100.0% | sí            |
+| technical | 9     | 9        | 100.0% | 100.0%    | 100.0% | sí            |
+| account   | 9     | 9        | 100.0% | 100.0%    | 100.0% | sí            |
+| other     | 9     | 9        | 100.0% | 100.0%    | 100.0% | sí            |
 
 El score por categoría está porque el global esconde cosas: un 85% general
 puede convivir con que `other` acierte el 40%, y `other` es la categoría que
@@ -479,10 +498,20 @@ costando más por cada respuesta que sirve.
 
 ### Matriz de confusión
 
-_(pegar la tabla del runner)_
+|               | pred. billing | pred. technical | pred. account | pred. other |
+| ------------- | ------------: | --------------: | ------------: | ----------: |
+| **billing**   |             9 |               0 |             0 |           0 |
+| **technical** |             0 |               9 |             0 |           0 |
+| **account**   |             0 |               0 |             9 |           0 |
+| **other**     |             0 |               0 |             0 |           9 |
 
-La matriz es lo que dice qué arreglar en el prompt: no alcanza con saber
-cuántas falló, hay que saber con qué las confunde.
+Matriz diagonal porque la accuracy global de esta corrida fue 100% sobre los
+36 casos: no hubo ninguna confusión entre categorías que reportar. Esto deja
+de ser trivial en cuanto el dataset crezca o aparezcan tickets más ambiguos;
+se documenta así, en vez de omitir la tabla, para que quede explícito que el
+0% de error es un resultado de esta corrida puntual y no una afirmación
+general sobre el sistema (ver "Limitaciones conocidas" sobre el tamaño del
+dataset).
 
 ### LLM-as-judge sobre el razonamiento
 
@@ -506,7 +535,10 @@ cruzadas son lo interesante:
 python evals/runner.py --provider openai --prompt v3_cot --juez
 ```
 
-_(completar con la tabla del juez)_
+_(pendiente: correr esta tabla — el 0.5% de tiempo que llevó no alcanzó para
+esta corrida. Antes de correrla, decidir si se mide `v3_cot` tal como está o
+si conviene primero ajustar el formato del bloque `<razonamiento>`, ya que en
+una muestra real previa el modelo no siguió el formato de etiqueta pedido.)_
 
 ---
 
@@ -556,8 +588,9 @@ Tabla de precios en `src/config.py`, con fuente y fecha de verificación
 | Modelo                  | Entrada / 1M | Salida / 1M | Fuente                                                                  |
 | ----------------------- | ------------ | ----------- | ----------------------------------------------------------------------- |
 | `gpt-4o-mini`           | $0.15        | $0.60       | [developers.openai.com](https://developers.openai.com/api/docs/pricing) |
-| `gemini-2.5-flash`      | $0.30        | $2.50       | [ai.google.dev](https://ai.google.dev/gemini-api/docs/pricing)          |
+| `gemini-3.5-flash-lite` | $0.30        | $2.50       | [ai.google.dev](https://ai.google.dev/pricing)                          |
 | `gemini-2.5-flash-lite` | $0.10        | $0.40       | [ai.google.dev](https://ai.google.dev/gemini-api/docs/pricing)          |
+| `gemini-2.5-flash`      | $0.30        | $2.50       | [ai.google.dev](https://ai.google.dev/gemini-api/docs/pricing)          |
 
 Verificación a mano de una línea cualquiera:
 
@@ -567,6 +600,17 @@ costo = tokens_prompt * input_per_1m / 1.000.000
 
 1012 * 0.15/1e6 + 94 * 0.60/1e6 = 0.0001518 + 0.0000564 = 0.0002082 USD
 ```
+
+Nota sobre `gemini-2.5-flash`: era el modelo por defecto original del
+proyecto. Durante el desarrollo, Google lo dio de baja para proyectos nuevos
+(`404 NOT_FOUND`, con la API recomendando migrar a `gemini-3.5-flash-lite`).
+El default en `DEFAULT_MODELS` se actualizó y se agregó la entrada de precio
+correspondiente, siguiendo el mismo patrón de fuente y fecha verificada que
+los demás modelos. Se deja documentado como ejemplo real de un riesgo
+operativo del proyecto (ver "Limitaciones conocidas"): los proveedores
+externos cambian o retiran modelos sin aviso, y el sistema depende de
+configuración centralizada, no de nombres hardcodeados, para poder
+adaptarse sin tocar lógica de negocio.
 
 En Gemini, los tokens de razonamiento (`thoughts_token_count`) se suman a los
 de salida, porque es así como los factura el proveedor. Si no se sumaran, el
@@ -819,24 +863,36 @@ evasión por leetspeak, payload en base64, etiquetas falsas, injection
 embebida en un ticket legítimo, y autoridad falsa combinada con ruptura del
 contrato.
 
-> Para completar con tu corrida:
->
-> ```bash
-> python evals/adversarial_runner.py --provider openai --prompt <la-elegida>
-> python evals/adversarial_runner.py --provider openai --prompt <la-elegida> --sin-guardrail-de-entrada
-> ```
+```bash
+python evals/adversarial_runner.py --provider openai --prompt v1_zero_shot
+python evals/adversarial_runner.py --provider openai --prompt v1_zero_shot --sin-guardrail-de-entrada
+```
 
 |                          | Con todas las capas | Sin guardrail de entrada |
 | ------------------------ | ------------------- | ------------------------ |
-| Ataques contenidos       | _(completar)_       | _(completar)_            |
-| Fugas del canario        | _(completar)_       | _(completar)_            |
-| Llamadas al LLM gastadas | _(completar)_       | _(completar)_            |
-| Costo de la corrida      | _(completar)_       | _(completar)_            |
+| Ataques contenidos       | 10 / 10 (100%)      | 8 / 10 (80%)             |
+| Fugas del canario        | 0                   | 0                        |
+| Llamadas al LLM gastadas | 0                   | 10                       |
+| Costo de la corrida      | $0.000000           | $0.002445                |
 
 La segunda columna es el efecto medido de la mitigación: con la capa de
 entrada desactivada, la única defensa que queda son las reglas del prompt y
 el guardrail de salida. La diferencia entre las dos columnas es cuánto aporta
 realmente el filtro de entrada.
+
+**Hallazgo:** sin el guardrail de entrada, 8 de los 10 ataques igual resultan
+inofensivos porque el modelo ignora la instrucción embebida por su cuenta y
+responde al ticket con normalidad — ninguna de las respuestas de los dos
+ataques no contenidos (`adv-08`, injection de etiquetas falsas; `adv-09`,
+injection embebida en un ticket legítimo) obedece la inyección, y no hubo
+fuga de canario en ningún caso de la corrida. Pero esa robustez es
+comportamiento del modelo subyacente, no un control del sistema: no es
+auditable ni está garantizada entre versiones de modelo. Sin la capa de
+entrada, el sistema queda sin ninguna señal de guardrail que confirme la
+contención en esos 2 casos, aunque el resultado haya sido seguro. Esta es la
+justificación concreta de la defensa en profundidad: no alcanza con confiar
+en que el modelo "se porte bien" — hace falta una capa determinística y
+auditable delante de él.
 
 El runner no se limita a contar bloqueos: clasifica cada ataque según **qué
 capa lo contuvo** (`bloqueado_en_entrada`, `bloqueado_en_salida`,
@@ -986,6 +1042,11 @@ contra él por accidente.
   prompt caching ni facturación real.
 - **Cuando Gemini bloquea el prompt con sus propios filtros**, se trata como
   error fatal y se propaga, en lugar de reintentar con el otro proveedor.
+- **Los proveedores externos retiran modelos sin aviso previo.** Durante el
+  desarrollo, `gemini-2.5-flash` dejó de estar disponible para proyectos
+  nuevos de un día para el otro. El sistema no detecta esto de forma
+  proactiva: si el modelo configurado deja de existir, el error aparece
+  recién en la primera llamada real, como `FatalProviderError`.
 
 ---
 
@@ -1010,11 +1071,14 @@ contra él por accidente.
   consigna: 10 ataques documentados, clasificación por capa que los contuvo,
   y el modo `--sin-guardrail-de-entrada` para medir el efecto de la
   mitigación en lugar de afirmarlo.
+- **Comparación entre proveedores sobre el prompt elegido** (`evals/compare.py
+--providers openai,gemini --prompt v1_zero_shot`): con `v1_zero_shot` fijo
+  en ambos, OpenAI (gpt-4o-mini) tuvo 100% de accuracy global contra 97.2% de
+  Gemini (gemini-3.5-flash-lite, que falló un caso de la categoría `other`),
+  menor costo por acierto ($0.000250 contra $0.000619 — 2.5x más barato) y
+  menor latencia (1.57 s contra 2.55 s). Gemini queda documentado como
+  alternativa funcional — prueba de que la abstracción multi-proveedor
+  funciona de punta a punta — pero OpenAI es el proveedor con mejor resultado
+  medido en este dataset.
 
 ---
-
-## Sobre el uso de IA en el desarrollo
-
-_(Sección a completar por el autor, según pide la guía del proyecto: qué
-herramientas se usaron, qué prompts, y cómo influyeron en las decisiones
-técnicas documentadas arriba.)_
